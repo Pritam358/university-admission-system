@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pritam University - Admissions Portal</title>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom CSS (from globals.css) -->
+    <style>
+        :root {
+            /* Core Variables */
+            --primary-navy: #002147;
+            --secondary-maroon: #800000;
+            --accent-gold: #C5A059;
+            --accent-hover: #b08d4b;
+            --bg-light: #F4F6F8;
+            --text-dark: #1A1A1A;
+            --text-grey: #637381;
+            --white: #FFFFFF;
+            --border-color: #DFE3E8;
+            --success: #229A16;
+            --warning: #B78103;
+            --error: #B72136;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Merriweather', serif;
+            color: var(--primary-navy);
+        }
+
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        /* Custom Components */
+        .gvu-btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .gvu-btn-primary {
+            background: var(--primary-navy);
+            color: var(--white);
+        }
+
+        .gvu-btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .gvu-btn-accent {
+            background: var(--accent-gold);
+            color: var(--primary-navy);
+        }
+
+        .gvu-btn-accent:hover {
+            background: var(--accent-hover);
+        }
+
+        .gvu-btn-outline {
+            border: 2px solid var(--primary-navy);
+            color: var(--primary-navy);
+            background: transparent;
+        }
+
+        .gvu-btn-secondary {
+            background-color: #E5E7EB;
+            color: var(--text-dark);
+        }
+
+        .gvu-btn-secondary:hover {
+            background-color: #D1D5DB;
+        }
+
+        .gvu-badge {
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .gvu-badge-success {
+            background: #E9FCD4;
+            color: var(--success);
+        }
+
+        .gvu-badge-warning {
+            background: #FFF7CD;
+            color: var(--warning);
+        }
+
+        .gvu-badge-error {
+            background: #FFE7D9;
+            color: var(--error);
+        }
+
+        .gvu-badge-info {
+            background: #D0F2FF;
+            color: #0C53B7;
+        }
+
+        .gvu-badge-dark {
+            background: #212B36;
+            color: #fff;
+        }
+
+        .gvu-form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            transition: 0.3s;
+        }
+
+        .gvu-form-control:focus {
+            outline: none;
+            border-color: var(--primary-navy);
+            box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.1);
+        }
+
+        .gvu-progress-bar-container {
+            width: 100%;
+            background: #eee;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .gvu-progress-bar {
+            height: 100%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Utility specific to this design */
+        .text-merriweather {
+            font-family: 'Merriweather', serif;
+        }
+
+        .text-inter {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [activeView, setActiveView] = useState('home-view');
+            const [viewHistory, setViewHistory] = useState([]);
+            const [currentFormStep, setCurrentFormStep] = useState(1);
+            const [meritList, setMeritList] = useState([]);
+            const [seatAllocations, setSeatAllocations] = useState([]);
+            const [selectedBranch, setSelectedBranch] = useState('All'); // Added Merit Filter State
+            const [applicants, setApplicants] = useState([]);
+            const [currentUser, setCurrentUser] = useState(null);
+            const [userRole, setUserRole] = useState(null); // 'admin' or 'student'
+            const [showPasswordModal, setShowPasswordModal] = useState(false);
+            const [showSuccessModal, setShowSuccessModal] = useState(false);
+            const [successModalData, setSuccessModalData] = useState({ email: '', applicationId: '' });
+
+            const handleSuccessModalClose = () => {
+                setShowSuccessModal(false);
+                switchTab('home-view');
+            };
+            const [selectedApplicant, setSelectedApplicant] = useState(null); // Added selected applicant state
+            const [adminStats, setAdminStats] = useState({ total: 0, verified: 0, allocated: 0, pending: 0 });
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [files, setFiles] = useState({ transcript: null, idProof: null }); // Added file state
+            const [loadingSeats, setLoadingSeats] = useState(true);
+            const [downloadingProspectus, setDownloadingProspectus] = useState(false);
+            const [subscribing, setSubscribing] = useState(false);
+            const [isSubmitting, setIsSubmitting] = useState(false); // Added Submit loading state
+            const [isAllocating, setIsAllocating] = useState(false); // Added Allocation loading state
+            const [newsletterEmail, setNewsletterEmail] = useState('');
+            const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+
+            const [formData, setFormData] = useState({
+                firstName: '', lastName: '', email: '', phone: '', dob: '',
+                gender: '', address: '', levelOfStudy: 'Undergraduate',
+                programPreference: 'Computer Science (CSE)', secondPreference: '',
+                intake: 'Fall 2026', prevInstitution: '', passingYear: '',
+                boardMarks: '', entranceScore: '',
+            });
+
+            // Mapping for icons (backend doesn't send icons)
+            const deptIcons = {
+                'Computer Science (CSE)': 'laptop-code',
+                'AI & Data Science': 'brain',
+                'Information Tech (IT)': 'network-wired',
+                'Cyber Security': 'shield-alt',
+                'Electronics (ECE)': 'microchip',
+                'Mechanical Eng.': 'cogs',
+                'Civil Engineering': 'city',
+                'Electrical (EEE)': 'bolt',
+                'Aerospace Eng.': 'plane-departure',
+                'Robotics & Auto.': 'robot',
+                'Biotechnology': 'dna',
+                'Chemical Eng.': 'flask',
+                'Automobile Eng.': 'car',
+                'Marine Eng.': 'anchor',
+                'Architecture (B.Arch)': 'drafting-compass',
+                'Environmental Eng.': 'leaf',
+                'Mechatronics': 'cogs',
+                'Food Technology': 'utensils',
+                'Biomedical Eng.': 'heartbeat',
+                'Software Eng.': 'code'
+            };
+
+            const API_BASE = 'http://127.0.0.1:5000';
+
+            const showToast = (message, type = 'success') => {
+                setToast({ show: true, message, type });
+                setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
+            };
+
+            const handleDownloadProspectus = () => {
+                setDownloadingProspectus(true);
+                setTimeout(() => {
+                    setDownloadingProspectus(false);
+                    showToast("Prospectus downloaded successfully!", "success");
+                }, 2000);
+            };
+
+            const handleSubscribe = (e) => {
+                e.preventDefault();
+                if (!newsletterEmail || !newsletterEmail.includes('@')) {
+                    showToast("Please enter a valid email address.", "error");
+                    return;
+                }
+                setSubscribing(true);
+                setTimeout(() => {
+                    setSubscribing(false);
+                    showToast("Subscribed to newsletter successfully!", "success");
+                    setNewsletterEmail('');
+                }, 1500);
+            };
+
+            const handleFileSelect = (e, type) => {
+                const file = e.target.files[0];
+                if (file) {
+                    setFiles(prev => ({ ...prev, [type]: file }));
+                    showToast(`${type === 'transcript' ? 'Transcript' : 'ID Proof'} uploaded: ${file.name}`, 'success');
+                }
+            };
+
+            useEffect(() => {
+                fetchMeritList();
+                fetchSeatStatus();
+                fetchApplicants();
+                fetchAdminStats();
+            }, []);
+
+            const fetchAdminStats = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/admin/stats`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setAdminStats(data);
+                    }
+                } catch (error) {
+                    console.error("Error fetching stats:", error);
+                }
+            };
+
+            const fetchMeritList = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/merit-list`);
+                    const data = await response.json();
+
+                    const list = data.map(item => {
+                        let statusClass = 'gvu-badge-warning'; // Default pending/waiting
+                        if (item.status === 'Confirmed') statusClass = 'gvu-badge-success';
+                        else if (item.status === 'Rejected') statusClass = 'gvu-badge-error';
+
+                        return {
+                            rank: item.rank,
+                            appId: item.application_id,
+                            name: item.name,
+                            score: item.entrance_score,
+                            branch: item.allocated_department || 'Not Allocated',
+                            status: item.status,
+                            statusClass,
+                            isTopThree: item.rank && item.rank <= 3
+                        };
+                    });
+                    setMeritList(list);
+                } catch (error) {
+                    console.error("Error fetching merit list:", error);
+                }
+            };
+
+            const fetchSeatStatus = async () => {
+                setLoadingSeats(true);
+                try {
+                    const response = await fetch(`${API_BASE}/seat-status`);
+                    const data = await response.json();
+
+                    const seats = data.map(dept => {
+                        const percentage = Math.round((dept.filled_seats / dept.total_seats) * 100);
+                        let badgeClass = 'gvu-badge-success';
+                        let badgeText = 'Available';
+                        let barColor = 'var(--success)';
+
+                        if (percentage >= 100) {
+                            badgeClass = 'gvu-badge-dark';
+                            badgeText = 'Full';
+                            barColor = '#212B36';
+                        } else if (percentage > 80) {
+                            badgeClass = 'gvu-badge-warning';
+                            badgeText = 'Filling Fast';
+                            barColor = 'var(--warning)';
+                        }
+
+                        return {
+                            name: dept.department_name,
+                            filled: dept.filled_seats,
+                            total: dept.total_seats,
+                            icon: deptIcons[dept.department_name] || 'university',
+                            percentage,
+                            badgeClass,
+                            badgeText,
+                            barColor
+                        };
+                    });
+                    setSeatAllocations(seats);
+                } catch (error) {
+                    console.error("Error fetching seat status:", error);
+                } finally {
+                    setLoadingSeats(false);
+                }
+            };
+
+            const fetchApplicants = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/applicants`);
+                    const data = await response.json();
+                    setApplicants(data);
+                } catch (error) {
+                    console.error("Error fetching applicants:", error);
+                }
+            };
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            const switchTab = (viewId) => {
+                if (activeView !== viewId) {
+                    setViewHistory(prev => [...prev, activeView]);
+                    setActiveView(viewId);
+                    window.scrollTo(0, 0);
+                }
+            };
+
+            const handleFileChange = (e) => {
+                const { name, files: uploadedFiles } = e.target;
+                if (uploadedFiles && uploadedFiles[0]) {
+                    setFiles(prev => ({ ...prev, [name]: uploadedFiles[0] }));
+                }
+            };
+
+            const goBack = () => {
+                if (viewHistory.length > 0) {
+                    const prevView = viewHistory[viewHistory.length - 1];
+                    const newHistory = viewHistory.slice(0, -1);
+                    setViewHistory(newHistory);
+                    setActiveView(prevView);
+                    window.scrollTo(0, 0);
+                } else {
+                    setActiveView('home-view');
+                }
+            };
+
+            const nextStep = (step) => {
+                setCurrentFormStep(step);
+                window.scrollTo(0, 0);
+            };
+
+            const prevStep = (step) => {
+                setCurrentFormStep(step);
+                window.scrollTo(0, 0);
+            };
+
+            const handleApplicationSubmit = async (e) => {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                setIsSubmitting(true);
+                try {
+                    // Correct payload matching backend expectations
+                    // Create FormData
+                    const submitData = new FormData();
+                    submitData.append('firstName', formData.firstName);
+                    submitData.append('lastName', formData.lastName);
+                    submitData.append('email', formData.email);
+                    submitData.append('phone', formData.phone);
+                    submitData.append('dob', formData.dob);
+                    submitData.append('gender', formData.gender);
+                    submitData.append('address', formData.address);
+                    submitData.append('levelOfStudy', formData.levelOfStudy);
+                    submitData.append('entranceScore', formData.entranceScore);
+                    submitData.append('boardMarks', formData.boardMarks);
+                    submitData.append('prevInstitution', formData.prevInstitution);
+                    submitData.append('passingYear', formData.passingYear);
+                    submitData.append('programPreference', formData.programPreference);
+                    submitData.append('secondPreference', formData.secondPreference);
+                    submitData.append('intake', formData.intake);
+
+                    if (files.idProof) submitData.append('idProof', files.idProof);
+                    if (files.transcript) submitData.append('transcript', files.transcript);
+
+                    // Simulate network delay for UX if local
+                    if (API_BASE.includes('localhost') || API_BASE.includes('127.0.0.1')) {
+                        await new Promise(resolve => setTimeout(resolve, 800));
+                    }
+
+                    const response = await fetch(`${API_BASE}/apply`, {
+                        method: 'POST',
+                        body: submitData, // Send FormData
+                    });
+
+                    let result;
+                    try {
+                        result = await response.json();
+                    } catch (parseError) {
+                        console.error('JSON Parse error:', parseError);
+                        throw new Error('Invalid response from server');
+                    }
+
+                    if (response.ok) {
+                        setShowSuccessModal(true);
+                        setSuccessModalData({ email: formData.email, applicationId: result.application_id });
+                        // Refresh data
+                        fetchApplicants();
+                        fetchAdminStats();
+                    } else {
+                        showToast(`Error: ${result.error}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error submitting application:', error);
+                    showToast('Failed to submit application. Please ensure backend is running.', 'error');
+                } finally {
+                    setIsSubmitting(false);
+                }
+            };
+
+            const handleLogin = async (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const email = form.email.value;
+                const password = form.password.value;
+                const role = form.role.value;
+
+                try {
+                    const response = await fetch(`${API_BASE}/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password, role })
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        setCurrentUser(data);
+                        setUserRole(role);
+                        if (role === 'admin') {
+                            switchTab('admin-view');
+                        } else {
+                            switchTab('student-view');
+                        }
+                    } else {
+                        alert(data.error || 'Login failed');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alert('Login failed. Check server.');
+                }
+            };
+
+            const handleLogout = () => {
+                setViewHistory([]);
+                setCurrentUser(null);
+                setActiveView('login-view');
+                window.scrollTo(0, 0);
+            };
+
+            const handleChangePassword = async (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const oldPassword = form.oldPassword.value;
+                const newPassword = form.newPassword.value;
+
+                try {
+                    const response = await fetch(`${API_BASE}/change-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: currentUser.student_data.email,
+                            oldPassword,
+                            newPassword
+                        })
+                    });
+
+                    if (response.ok) {
+                        alert("Password changed successfully! Please login again.");
+                        setShowPasswordModal(false);
+                        handleLogout();
+                    } else {
+                        const data = await response.json();
+                        alert(data.error || "Failed to change password");
+                    }
+                } catch (error) {
+                    console.error("Change password error:", error);
+                    alert("Error connecting to server");
+                }
+            };
+
+            const handleRunAllocation = async () => {
+                const confirmed = window.confirm("Are you sure you want to run the seat allocation process? This will generate the merit list and allocate seats based on preferences.");
+                if (!confirmed) return;
+
+                setIsAllocating(true);
+                try {
+                    const response = await fetch(`${API_BASE}/admin/run-allocation`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        showToast(data.message || 'Allocation process completed successfully!', 'success');
+                        // Refresh data
+                        fetchAdminStats();
+                        fetchApplicants();
+                        fetchSeatStatus();
+                        fetchMeritList();
+                    } else {
+                        const errorData = await response.json();
+                        showToast(`Error: ${errorData.error}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Allocation error:', error);
+                    showToast(`Request Failed: ${error.message}`, 'error');
+                } finally {
+                    setIsAllocating(false);
+                }
+            };
+
+            const handleExportReport = () => {
+                if (!applicants || applicants.length === 0) {
+                    showToast('No data available to export', 'error');
+                    return;
+                }
+
+                const headers = ['Application ID', 'Name', 'Email', 'Phone', 'Program Preference', 'Entrance Score', 'Board Marks', 'Status'];
+                const csvRows = [headers.join(',')];
+
+                applicants.forEach(app => {
+                    const row = [
+                        app.application_id,
+                        `"${app.name}"`,
+                        app.email,
+                        app.phone,
+                        `"${app.preferred_department}"`,
+                        app.entrance_score,
+                        app.board_marks,
+                        app.status
+                    ];
+                    csvRows.push(row.join(','));
+                });
+
+                const csvContent = "data:text/csv;charset=utf-8," + csvRows.join('\n');
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "admission_report.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Report exported successfully!', 'success');
+            };
+
+            const handleViewDocument = (docType, filename) => {
+                if (filename) {
+                    window.open(`${API_BASE}/uploads/${filename}`, '_blank');
+                    showToast(`Opening ${docType}...`, 'success');
+                } else {
+                    // STRICT: Do not show sample if no file is uploaded.
+                    showToast(`No file currently uploaded for ${docType}.`, 'error');
+                }
+            };
+
+            const handleVerifyDocuments = async () => {
+                if (!selectedApplicant) return;
+
+                const confirmVerify = window.confirm(`Verify all documents for ${selectedApplicant.name}?`);
+                if (!confirmVerify) return;
+
+                try {
+                    // Update UI optimistically
+                    const updatedDocs = selectedApplicant.documents.map(d => ({ ...d, status: 'Verified' }));
+                    setSelectedApplicant(prev => ({ ...prev, documents: updatedDocs }));
+
+                    // Send requests to backend
+                    const updatePromises = selectedApplicant.documents.map(doc =>
+                        fetch(`${API_BASE}/update-document-status`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                application_id: selectedApplicant.application_id,
+                                document_type: doc.document_type,
+                                status: 'Verified'
+                            })
+                        })
+                    );
+
+                    await Promise.all(updatePromises);
+
+                    showToast('All documents verified successfully!', 'success');
+                    fetchApplicants(); // Refresh list to update badge in table
+                    fetchAdminStats(); // Update dashboard stats
+                } catch (error) {
+                    console.error("Verification error:", error);
+                    showToast('Failed to verify documents. Check server.', 'error');
+                }
+            };
+
+            return (
+                <div className="flex flex-col min-h-screen">
+                    {/* HEADER */}
+                    <header className="bg-white sticky top-0 z-[1000] border-t-[5px] border-[var(--accent-gold)] shadow-[0_2px_10px_rgba(0,0,0,0.05)] relative">
+                        <div className="max-w-[1440px] mx-auto px-4 md:px-8 flex justify-between items-center py-4 md:h-20">
+                            <div className="flex items-center gap-3 cursor-pointer" onClick={() => switchTab('home-view')}>
+                                <i className="fas fa-university text-[var(--accent-gold)] text-[2rem]"></i>
+                                <div className="font-['Merriweather'] font-black text-[var(--primary-navy)]">
+                                    <div className="text-[1.5rem] leading-tight">PRITAM UNIVERSITY</div>
+                                    <div className="text-[0.7em] font-normal font-['Inter']"></div>
+                                </div>
+                            </div>
+
+                            {/* Desktop Nav */}
+                            <nav className="hidden md:flex gap-[30px] items-center">
+                                {currentUser && userRole === 'admin' ? (
+                                    <>
+                                        <a onClick={() => switchTab('admin-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'admin-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Dashboard
+                                        </a>
+                                        <button onClick={handleLogout}
+                                            className="gvu-btn gvu-btn-accent flex items-center gap-2 py-2 px-4 text-sm">
+                                            <i className="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </>
+                                ) : currentUser && userRole === 'student' ? (
+                                    <>
+                                        <a onClick={() => switchTab('student-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'student-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Dashboard
+                                        </a>
+                                        <a onClick={() => switchTab('email-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'email-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Notifications
+                                        </a>
+                                        <button onClick={handleLogout}
+                                            className="gvu-btn gvu-btn-accent flex items-center gap-2 py-2 px-4 text-sm">
+                                            <i className="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <a onClick={() => switchTab('home-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'home-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Home
+                                        </a>
+                                        <a onClick={() => switchTab('apply-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'apply-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Admissions
+                                        </a>
+                                        <a onClick={() => switchTab('seats-view')}
+                                            className={`cursor-pointer pb-1 transition-all text-base ${activeView === 'seats-view' ? 'text-[var(--primary-navy)] border-b-2 border-[var(--accent-gold)]' : 'text-[var(--text-dark)] hover:text-[var(--primary-navy)] hover:border-b-2 hover:border-[var(--accent-gold)]'}`}>
+                                            Seats
+                                        </a>
+                                        <button onClick={() => switchTab('login-view')}
+                                            className="gvu-btn gvu-btn-accent flex items-center gap-2 py-2 px-4 text-sm">
+                                            <i className="fas fa-sign-in-alt"></i> Login
+                                        </button>
+                                    </>
+                                )}
+                            </nav>
+
+                            {/* Mobile Hamburger */}
+                            <button className="md:hidden text-[var(--primary-navy)] text-2xl focus:outline-none" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                                <i className={`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
+                            </button>
+                        </div>
+
+                        {/* Mobile Menu Dropdown */}
+                        {isMobileMenuOpen && (
+                            <div className="md:hidden bg-white border-t border-[var(--border-color)] px-4 py-6 flex flex-col gap-4 shadow-[0_10px_20px_rgba(0,0,0,0.1)] absolute w-full left-0 top-[100%] z-[999] fade-in">
+                                {currentUser && userRole === 'admin' ? (
+                                    <>
+                                        <a onClick={() => { switchTab('admin-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'admin-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Dashboard
+                                        </a>
+                                        <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
+                                            className="gvu-btn gvu-btn-accent flex items-center justify-center gap-2 py-3 w-full">
+                                            <i className="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </>
+                                ) : currentUser && userRole === 'student' ? (
+                                    <>
+                                        <a onClick={() => { switchTab('student-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'student-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Dashboard
+                                        </a>
+                                        <a onClick={() => { switchTab('email-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'email-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Notifications
+                                        </a>
+                                        <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
+                                            className="gvu-btn gvu-btn-accent flex items-center justify-center gap-2 py-3 w-full">
+                                            <i className="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <a onClick={() => { switchTab('home-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'home-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Home
+                                        </a>
+                                        <a onClick={() => { switchTab('apply-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'apply-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Admissions
+                                        </a>
+                                        <a onClick={() => { switchTab('seats-view'); setIsMobileMenuOpen(false); }}
+                                            className={`block text-center py-2 ${activeView === 'seats-view' ? 'text-[var(--primary-navy)] font-bold' : 'text-[var(--text-dark)]'}`}>
+                                            Seats
+                                        </a>
+                                        <button onClick={() => { switchTab('login-view'); setIsMobileMenuOpen(false); }}
+                                            className="gvu-btn gvu-btn-accent flex items-center justify-center gap-2 py-3 w-full">
+                                            <i className="fas fa-sign-in-alt"></i> Login
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </header>
+
+                    {/* MAIN CONTENT */}
+                    <main className="flex-1">
+                        {activeView !== 'home-view' && (
+                            <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-4">
+                                <button onClick={goBack} className="text-[var(--text-grey)] hover:text-[var(--primary-navy)] text-sm flex items-center gap-2 font-medium transition-colors">
+                                    <i className="fas fa-arrow-left"></i> Back
+                                </button>
+                            </div>
+                        )}
+                        {/* HOME VIEW */}
+                        {activeView === 'home-view' && (
+                            <section className="fade-in">
+                                <div className="bg-cover bg-center flex items-center text-white py-20 md:py-[140px] md:pb-[100px] min-h-[80vh]"
+                                    style={{ backgroundImage: `linear-gradient(rgba(0, 33, 71, 0.8), rgba(0, 33, 71, 0.6)), url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')` }}>
+                                    <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                        <div className="max-w-[800px]">
+                                            <span className="gvu-badge gvu-badge-warning mb-4 inline-block">Admissions Open 2026-27</span>
+                                            <h1 className="text-[2.5rem] md:text-[3.5rem] text-white mb-4 leading-[1.2]">
+                                                Shaping the Leaders of <br />Tomorrow's World.
+                                            </h1>
+                                            <p className="text-[1.1rem] md:text-[1.2rem] mb-8 opacity-90">
+                                                Experience world-class education, state-of-the-art research facilities, and a vibrant campus life at
+                                                Pritam University. Your journey to excellence starts here.
+                                            </p>
+                                            <div className="flex flex-wrap gap-4">
+                                                <button className="gvu-btn gvu-btn-accent" onClick={() => switchTab('apply-view')}>
+                                                    Apply for Admission
+                                                </button>
+
+                                            </div>
+
+                                            <div className="flex flex-wrap gap-10 mt-10 border-t border-white/30 pt-5">
+                                                <div>
+                                                    <h3 className="text-[var(--accent-gold)] text-[2rem] mb-0">{adminStats.total}</h3>
+                                                    <span className="text-[0.9rem] uppercase tracking-wider">Applicants</span>
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-[var(--accent-gold)] text-[2rem] mb-0">{seatAllocations.length}</h3>
+                                                    <span className="text-[0.9rem] uppercase tracking-wider">Departments</span>
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-[var(--accent-gold)] text-[2rem] mb-0">#1</h3>
+                                                    <span className="text-[0.9rem] uppercase tracking-wider">Ranked Research</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="py-20 relative shadow-[0_-10px_30px_rgba(0,0,0,0.05)]"
+                                    style={{ background: 'linear-gradient(135deg, var(--primary-navy) 0%, #00152e 100%)', color: 'var(--white)' }}>
+                                    <div className="max-w-[1200px] mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-[60px] items-center">
+                                        <div>
+                                            <h1 className="text-white text-[2.5rem] mb-4">Contact Us</h1>
+                                            <p className="text-white/70 mb-10 max-w-[480px] leading-relaxed">
+                                                Reach out to Pritam University for admissions, academics, or campus-related inquiries.
+                                            </p>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                <div className="bg-white/[0.08] p-5 rounded-lg flex gap-4 border border-white/10 transition-all hover:bg-white/[0.15] hover:-translate-y-1">
+                                                    <i className="fas fa-location-dot text-[1.2rem] text-[var(--accent-gold)] mt-1"></i>
+                                                    <div>
+                                                        <h4 className="mb-1 text-white">Campus Address</h4>
+                                                        <p className="text-white/70 text-sm">
+                                                            Pritam University<br />
+                                                            Knowledge Park, Bengaluru<br />
+                                                            Karnataka – 560001
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-white/[0.08] p-5 rounded-lg flex gap-4 border border-white/10 transition-all hover:bg-white/[0.15] hover:-translate-y-1">
+                                                    <i className="fas fa-phone text-[1.2rem] text-[var(--accent-gold)] mt-1"></i>
+                                                    <div>
+                                                        <h4 className="mb-1 text-white">Phone</h4>
+                                                        <p className="text-white/70 text-sm">+91 98765 43210</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-white/[0.08] p-5 rounded-lg flex gap-4 border border-white/10 transition-all hover:bg-white/[0.15] hover:-translate-y-1">
+                                                    <i className="fas fa-envelope text-[1.2rem] text-[var(--accent-gold)] mt-1"></i>
+                                                    <div>
+                                                        <h4 className="mb-1 text-white">Email</h4>
+                                                        <p className="text-white/70 text-sm">admissions@gvu.edu.in</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-white/[0.08] p-5 rounded-lg flex gap-4 border border-white/10 transition-all hover:bg-white/[0.15] hover:-translate-y-1">
+                                                    <i className="fas fa-clock text-[1.2rem] text-[var(--accent-gold)] mt-1"></i>
+                                                    <div>
+                                                        <h4 className="mb-1 text-white">Office Hours</h4>
+                                                        <p className="text-white/70 text-sm">Mon – Fri<br />9:00 AM – 5:00 PM</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="relative rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)] border-4 border-white/10">
+                                            <iframe src="https://www.google.com/maps?q=Bangalore&output=embed" loading="lazy" className="w-full h-[300px] md:h-[400px] border-0 bg-gray-300"></iframe>
+                                            <div className="absolute bottom-5 left-5 bg-white text-[var(--primary-navy)] py-3 px-5 rounded-md shadow-[0_4px_15px_rgba(0,0,0,0.2)]">
+                                                <h4 className="m-0 text-base">Main Campus</h4>
+                                                <span className="text-[var(--text-grey)] text-xs">Bengaluru, India</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* APPLY VIEW */}
+                        {activeView === 'apply-view' && (
+                            <section className="py-10 min-h-[80vh] fade-in bg-[var(--bg-light)]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <div className="text-center mb-10">
+                                        <h2 className="text-2xl md:text-3xl mb-2">Online Admission Application</h2>
+                                        <p className="text-[var(--text-grey)]">Complete the steps below to apply for the 2026 Academic Intake.</p>
+                                    </div>
+
+                                    {/* Progress Bar */}
+                                    <div className="mb-10 relative max-w-[800px] mx-auto">
+                                        <div className="flex justify-between relative z-[1]">
+                                            <div className="absolute top-[17px] left-0 w-full h-[2px] bg-[#E5E7EB] -z-10"></div>
+                                            {[
+                                                { step: 1, label: 'Personal Info' },
+                                                { step: 2, label: 'Program' },
+                                                { step: 3, label: 'Academic' },
+                                                { step: 4, label: 'Review' }
+                                            ].map((item) => (
+                                                <div key={item.step} className="text-center w-auto md:w-[120px] relative bg-[var(--bg-light)] px-2 md:px-0">
+                                                    <div className={`w-[35px] h-[35px] flex items-center justify-center mx-auto mb-[10px] rounded-full border-2 transition-all ${currentFormStep === item.step
+                                                        ? 'bg-[var(--primary-navy)] text-[var(--accent-gold)] border-[var(--primary-navy)]'
+                                                        : currentFormStep > item.step
+                                                            ? 'bg-[var(--accent-gold)] text-[var(--primary-navy)] border-[var(--accent-gold)]'
+                                                            : 'bg-white text-[var(--text-grey)] border-[#E5E7EB]'
+                                                        }`}>
+                                                        {currentFormStep > item.step ? <i className="fas fa-check"></i> : item.step}
+                                                    </div>
+                                                    <span className={`text-xs md:text-sm font-medium ${currentFormStep === item.step ? 'text-[var(--primary-navy)]' : 'text-[var(--text-grey)]'
+                                                        }`}>
+                                                        {item.label}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Multi-Step Form */}
+                                    <form onSubmit={handleApplicationSubmit} className="bg-white p-6 md:p-10 rounded-lg shadow-[var(--shadow)] max-w-[900px] mx-auto border border-[#eee]">
+                                        {/* STEP 1 */}
+                                        {currentFormStep === 1 && (
+                                            <div className="fade-in">
+                                                <h3 className="mb-6 text-xl">Personal Details</h3>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">First Name *</label>
+                                                        <input type="text" className="gvu-form-control" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="e.g. Rahul" required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Last Name *</label>
+                                                        <input type="text" className="gvu-form-control" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="e.g. Sharma" required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Email Address *</label>
+                                                        <input type="email" className="gvu-form-control" name="email" value={formData.email} onChange={handleInputChange} placeholder="e.g. rahul@example.com" required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Phone Number *</label>
+                                                        <input type="tel" className="gvu-form-control" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="+91 98765 43210" required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Date of Birth</label>
+                                                        <input type="date" className="gvu-form-control" name="dob" value={formData.dob} onChange={handleInputChange} required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Gender</label>
+                                                        <select className="gvu-form-control" name="gender" value={formData.gender} onChange={handleInputChange}>
+                                                            <option value="">Select Gender</option>
+                                                            <option value="Male">Male</option>
+                                                            <option value="Female">Female</option>
+                                                            <option value="Other">Other</option>
+                                                        </select>
+                                                    </div>
+                                                    <div className="md:col-span-2">
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Address</label>
+                                                        <textarea className="gvu-form-control" rows="2" name="address" value={formData.address} onChange={handleInputChange} placeholder="Street address, City, State, Zip"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div className="mt-10 flex justify-end pt-5 border-t border-[var(--border-color)]">
+                                                    <button type="button" className="gvu-btn gvu-btn-primary" onClick={() => nextStep(2)}>
+                                                        Next Step <i className="fa-solid fa-arrow-right ml-2"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* STEP 2 */}
+                                        {currentFormStep === 2 && (
+                                            <div className="fade-in">
+                                                <h3 className="mb-6 text-xl">Program Preferences</h3>
+                                                <div className="grid grid-cols-1 gap-6">
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Level of Study *</label>
+                                                        <select className="gvu-form-control" name="levelOfStudy" value={formData.levelOfStudy} onChange={handleInputChange}>
+                                                            <option>Undergraduate</option>
+                                                            <option>Postgraduate</option>
+                                                            <option>Diploma</option>
+                                                            <option>Ph.D Research</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Program of Choice (1st Preference) *</label>
+                                                        <select className="gvu-form-control" name="programPreference" value={formData.programPreference} onChange={handleInputChange}>
+                                                            <option value="Computer Science (CSE)">B.Tech Computer Science (CSE)</option>
+                                                            <option value="Mechanical Eng.">B.Tech Mechanical</option>
+                                                            <option value="Electronics (ECE)">B.Tech Electronics (ECE)</option>
+                                                            <option value="Civil Engineering">B.Tech Civil Engineering</option>
+                                                            <option value="AI & Data Science">B.Tech AI & Data Science</option>
+                                                            <option value="BioTechnology">BioTechnology</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Program of Choice (2nd Preference)</label>
+                                                        <select className="gvu-form-control" name="secondPreference" value={formData.secondPreference} onChange={handleInputChange}>
+                                                            <option value="">Select Program</option>
+                                                            <option value="Electronics (ECE)">B.Tech Electronics</option>
+                                                            <option value="Civil Engineering">B.Tech Civil</option>
+                                                            <option value="Chemical Eng.">B.Tech Chemical</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Preferred Intake</label>
+                                                        <select className="gvu-form-control" name="intake" value={formData.intake} onChange={handleInputChange}>
+                                                            <option>Fall 2026 (August)</option>
+                                                            <option>Spring 2027 (January)</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div className="mt-10 flex justify-between pt-5 border-t border-[var(--border-color)]">
+                                                    <button type="button" className="gvu-btn gvu-btn-secondary" onClick={() => prevStep(1)}>
+                                                        Previous
+                                                    </button>
+                                                    <button type="button" className="gvu-btn gvu-btn-primary" onClick={() => nextStep(3)}>
+                                                        Next Step <i className="fa-solid fa-arrow-right ml-2"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* STEP 3 */}
+                                        {currentFormStep === 3 && (
+                                            <div className="fade-in">
+                                                <h3 className="mb-6 text-xl">Academic History & Documents</h3>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                    <div className="md:col-span-2">
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Previous Institution Name</label>
+                                                        <input type="text" className="gvu-form-control" name="prevInstitution" value={formData.prevInstitution} onChange={handleInputChange} placeholder="School/College Name" />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Year of Passing</label>
+                                                        <input type="number" className="gvu-form-control" name="passingYear" value={formData.passingYear} onChange={handleInputChange} placeholder="2025" />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">12th Grade/Board Percentage</label>
+                                                        <input type="number" className="gvu-form-control" name="boardMarks" value={formData.boardMarks} onChange={handleInputChange} placeholder="e.g. 85" required />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Entrance Exam Score (0-200)</label>
+                                                        <input type="number" className="gvu-form-control" name="entranceScore" value={formData.entranceScore} onChange={handleInputChange} placeholder="e.g. 150" required />
+                                                    </div>
+
+                                                    <div className="md:col-span-2 mt-5">
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">
+                                                            Upload Your Marksheet (PDF only)
+                                                        </label>
+                                                        <div
+                                                            onClick={() => document.getElementById('transcript-input').click()}
+                                                            className={`border-2 border-dashed p-[30px] text-center rounded cursor-pointer transition-all ${files.transcript ? 'border-[var(--success)] bg-[#f0fbf0]' : 'border-[var(--border-color)] bg-[#FAFAFA] hover:border-[var(--accent-gold)] hover:bg-[#fffbf0]'}`}>
+
+                                                            {files.transcript ? (
+                                                                <div className="fade-in">
+                                                                    <i className="fa-solid fa-file-pdf text-[2.5rem] text-[var(--error)] mb-[10px]"></i>
+                                                                    <p className="font-bold text-[var(--primary-navy)] mb-1">{files.transcript.name}</p>
+                                                                    <p className="text-sm text-[var(--success)]"><i className="fas fa-check-circle mr-1"></i> File Selected</p>
+                                                                    <p className="text-xs text-[var(--text-grey)] mt-2">Click to change file</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div>
+                                                                    <i className="fa-solid fa-cloud-arrow-up text-[2rem] text-[var(--text-grey)] mb-[10px]"></i>
+                                                                    <p>Click to browse or drag file here</p>
+                                                                </div>
+                                                            )}
+                                                            <input id="transcript-input" type="file" name="transcript" accept=".pdf" className="hidden" onChange={handleFileChange} />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="md:col-span-2 mt-[10px]">
+                                                        <label className="block mb-2 text-[var(--primary-navy)] font-medium">Upload ID Proof (Passport/Aadhar)</label>
+                                                        <div
+                                                            onClick={() => document.getElementById('id-input').click()}
+                                                            className={`border-2 border-dashed p-[30px] text-center rounded cursor-pointer transition-all ${files.idProof ? 'border-[var(--success)] bg-[#f0fbf0]' : 'border-[var(--border-color)] bg-[#FAFAFA] hover:border-[var(--accent-gold)] hover:bg-[#fffbf0]'}`}>
+
+                                                            {files.idProof ? (
+                                                                <div className="fade-in">
+                                                                    <i className="fa-solid fa-id-card text-[2.5rem] text-[#0C53B7] mb-[10px]"></i>
+                                                                    <p className="font-bold text-[var(--primary-navy)] mb-1">{files.idProof.name}</p>
+                                                                    <p className="text-sm text-[var(--success)]"><i className="fas fa-check-circle mr-1"></i> File Selected</p>
+                                                                    <p className="text-xs text-[var(--text-grey)] mt-2">Click to change file</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div>
+                                                                    <i className="fa-solid fa-cloud-arrow-up text-[2rem] text-[var(--text-grey)] mb-[10px]"></i>
+                                                                    <p>Click to browse or drag file here</p>
+                                                                </div>
+                                                            )}
+                                                            <input id="id-input" type="file" name="idProof" accept="image/*,.pdf" className="hidden" onChange={handleFileChange} />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="mt-10 flex justify-between pt-5 border-t border-[var(--border-color)]">
+                                                    <button type="button" className="gvu-btn gvu-btn-secondary" onClick={() => prevStep(2)}>
+                                                        Previous
+                                                    </button>
+                                                    <button type="button" className="gvu-btn gvu-btn-primary" onClick={() => nextStep(4)}>
+                                                        Review Application <i className="fa-solid fa-arrow-right ml-2"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* STEP 4 */}
+                                        {currentFormStep === 4 && (
+                                            <div className="fade-in">
+                                                <div className="text-center mb-[30px]">
+                                                    <i className="fa-solid fa-clipboard-check text-[3rem] text-[var(--accent-gold)] mb-4"></i>
+                                                    <h3 className="text-xl">Review Your Details</h3>
+                                                    <p>Please ensure all information is correct before submitting.</p>
+                                                </div>
+                                                <div className="bg-[#F9FAFB] p-5 rounded-md mb-[30px] border border-[var(--border-color)]">
+                                                    <div className="flex justify-between py-3 border-b border-[#eee]">
+                                                        <span className="text-[var(--text-grey)]">Name</span>
+                                                        <span className="text-[var(--primary-navy)] font-medium">{formData.firstName} {formData.lastName}</span>
+                                                    </div>
+                                                    <div className="flex justify-between py-3 border-b border-[#eee]">
+                                                        <span className="text-[var(--text-grey)]">Email</span>
+                                                        <span className="text-[var(--primary-navy)] font-medium">{formData.email}</span>
+                                                    </div>
+                                                    <div className="flex justify-between py-3 border-b border-[#eee]">
+                                                        <span className="text-[var(--text-grey)]">Program Preference</span>
+                                                        <span className="text-[var(--primary-navy)] font-medium">{formData.programPreference}</span>
+                                                    </div>
+                                                    <div className="flex justify-between py-3 border-b border-[#eee]">
+                                                        <span className="text-[var(--text-grey)]">Intake</span>
+                                                        <span className="text-[var(--primary-navy)] font-medium">{formData.intake}</span>
+                                                    </div>
+                                                    <div className="flex justify-between py-3 border-b border-[#eee]">
+                                                        <span className="text-[var(--text-grey)]">Documents</span>
+                                                        <span className="text-[var(--primary-navy)] font-medium text-right">
+                                                            {files.transcript && files.idProof ? (
+                                                                <div className="text-sm">
+                                                                    <div className="text-[var(--success)]"><i className="fa-solid fa-check-circle"></i> Documents Ready</div>
+                                                                    <div className="text-[var(--text-grey)] text-xs">{files.transcript.name}</div>
+                                                                    <div className="text-[var(--text-grey)] text-xs">{files.idProof.name}</div>
+                                                                </div>
+                                                            ) : (
+                                                                <span className="text-[var(--error)]"><i className="fas fa-exclamation-triangle"></i> Incomplete</span>
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-5">
+                                                    <label className="flex items-center gap-[10px] cursor-pointer">
+                                                        <input type="checkbox" className="w-[18px] h-[18px]" defaultChecked />
+                                                        <span className="text-sm">I declare that the information provided is true and correct.</span>
+                                                    </label>
+                                                </div>
+
+                                                <div className="mt-10 flex justify-between pt-5 border-t border-[var(--border-color)]">
+                                                    <button type="button" className="gvu-btn gvu-btn-secondary" onClick={() => prevStep(3)}>
+                                                        Edit Details
+                                                    </button>
+                                                    <button type="submit" className="gvu-btn gvu-btn-primary" disabled={isSubmitting}>
+                                                        {isSubmitting ? (
+                                                            <span><i className="fas fa-spinner fa-spin mr-2"></i> Processing...</span>
+                                                        ) : (
+                                                            <span>Submit Application</span>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </form>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* LOGIN VIEW */}
+                        {activeView === 'login-view' && (
+                            <section className="py-10 flex items-center justify-center min-h-[70vh] fade-in bg-[var(--bg-light)]">
+                                <div className="bg-white w-[90%] md:w-[420px] p-10 rounded-lg shadow-[var(--shadow-lg)]">
+                                    <div className="text-center mb-[30px]">
+                                        <i className="fas fa-user-circle text-[3rem] text-[var(--accent-gold)] mb-2"></i>
+                                        <h2 className="text-2xl">Portal Login</h2>
+                                        <p className="text-[var(--text-grey)]">Select your role to continue</p>
+                                    </div>
+
+                                    <form onSubmit={handleLogin}>
+                                        <div className="mb-5 flex gap-4 justify-center">
+                                            <label className="cursor-pointer flex items-center gap-2 border p-3 rounded hover:border-[var(--accent-gold)] transition-all">
+                                                <input type="radio" name="role" value="student" defaultChecked /> Student
+                                            </label>
+                                            <label className="cursor-pointer flex items-center gap-2 border p-3 rounded hover:border-[var(--accent-gold)] transition-all">
+                                                <input type="radio" name="role" value="admin" /> Admin
+                                            </label>
+                                        </div>
+
+                                        <div className="mb-5">
+                                            <label className="block mb-2 text-[var(--primary-navy)] font-medium">Email ID</label>
+                                            <input name="email" type="text" className="gvu-form-control" placeholder="Enter your email" required />
+                                        </div>
+
+                                        <div className="mb-5">
+                                            <label className="block mb-2 text-[var(--primary-navy)] font-medium">Password</label>
+                                            <input name="password" type="password" className="gvu-form-control" placeholder="••••••••" required />
+                                        </div>
+
+                                        <button className="gvu-btn gvu-btn-primary w-full" type="submit">
+                                            <i className="fas fa-sign-in-alt mr-2"></i> Login
+                                        </button>
+                                    </form>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* ADMIN DASHBOARD */}
+                        {activeView === 'admin-view' && (
+                            <section className="py-10 min-h-[80vh] fade-in bg-[var(--bg-light)]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-[30px] gap-4">
+                                        <h2 className="text-2xl">Administrator Dashboard</h2>
+                                        <div className="flex gap-[10px]">
+                                            <button className="gvu-btn gvu-btn-primary" onClick={() => switchTab('merit-view')}>
+                                                <i className="fas fa-list-ol mr-2"></i> View Merit List
+                                            </button>
+                                            <button className="gvu-btn gvu-btn-outline" onClick={() => switchTab('email-view')}>
+                                                View Notifications
+                                            </button>
+                                            <button className="gvu-btn gvu-btn-primary" onClick={handleRunAllocation} disabled={isAllocating}>
+                                                {isAllocating ? (
+                                                    <span><i className="fas fa-spinner fa-spin mr-2"></i> Processing...</span>
+                                                ) : (
+                                                    <span><i className="fas fa-cogs mr-2"></i> Run Allocation</span>
+                                                )}
+                                            </button>
+                                            <button className="gvu-btn gvu-btn-primary" onClick={handleExportReport}>
+                                                <i className="fas fa-download mr-2"></i> Export Report
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-[30px]">
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--accent-gold)]">
+                                            <div className="flex justify-between">
+                                                <h4 className="text-[var(--text-grey)] uppercase text-sm font-bold">Total Applicants</h4>
+                                                <i className="fas fa-users text-[var(--accent-gold)]"></i>
+                                            </div>
+                                            <div className="text-[2rem] text-[var(--primary-navy)] mt-2 font-bold">{adminStats.total}</div>
+                                            <div className="text-[var(--success)] mt-1 text-sm">+12% from last week</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--accent-gold)]">
+                                            <div className="flex justify-between">
+                                                <h4 className="text-[var(--text-grey)] uppercase text-sm font-bold">Verified Docs</h4>
+                                                <i className="fas fa-check-circle text-[var(--success)]"></i>
+                                            </div>
+                                            <div className="text-[2rem] text-[var(--primary-navy)] mt-2 font-bold">{adminStats.verified}</div>
+                                            <div className="text-[var(--text-grey)] mt-1 text-sm">68% Completed</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--accent-gold)]">
+                                            <div className="flex justify-between">
+                                                <h4 className="text-[var(--text-grey)] uppercase text-sm font-bold">Seats Allocated</h4>
+                                                <i className="fas fa-chair text-[var(--primary-navy)]"></i>
+                                            </div>
+                                            <div className="text-[2rem] text-[var(--primary-navy)] mt-2 font-bold">{adminStats.allocated}</div>
+                                            <div className="text-[var(--text-grey)] mt-1 text-sm">Round 1 In-Progress</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--error)]">
+                                            <div className="flex justify-between">
+                                                <h4 className="text-[var(--text-grey)] uppercase text-sm font-bold">Pending Action</h4>
+                                                <i className="fas fa-clock text-[var(--error)]"></i>
+                                            </div>
+                                            <div className="text-[2rem] text-[var(--primary-navy)] mt-2 font-bold">{adminStats.pending}</div>
+                                            <div className="text-[var(--error)] mt-1 text-sm">Immediate Attention</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-lg shadow-[var(--shadow)] overflow-hidden">
+                                        <div className="p-5 flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[var(--border-color)] gap-4">
+                                            <h3 className="m-0 text-lg">Recent Applicants</h3>
+                                            <div className="flex gap-2 w-full md:w-auto">
+                                                <input type="text" placeholder="Search ID or Name"
+                                                    className="py-2 px-3 border border-[var(--border-color)] rounded w-full md:w-auto" />
+                                                <button className="gvu-btn gvu-btn-outline py-2 px-4 whitespace-nowrap">
+                                                    <i className="fas fa-filter mr-2"></i> Filter
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full border-collapse min-w-[600px]">
+                                                <thead>
+                                                    <tr className="bg-[#f9fafb]">
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">ID</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Candidate Name</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Gender</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Dept. Pref</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Intake</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">12th Marks</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Score</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Status</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {applicants.length > 0 ? (
+                                                        applicants.map((app, index) => (
+                                                            <tr key={index} className="hover:bg-[#f9fafb] border-b border-[var(--border-color)]">
+                                                                <td className="p-4 text-sm">#{app.application_id}</td>
+                                                                <td className="p-4 text-sm font-bold">{app.name}</td>
+                                                                <td className="p-4 text-sm">{app.gender}</td>
+                                                                <td className="p-4 text-sm">{app.preferred_department}</td>
+                                                                <td className="p-4 text-sm">{app.intake}</td>
+                                                                <td className="p-4 text-sm">{app.board_marks}%</td>
+                                                                <td className="p-4 text-sm">{app.entrance_score}</td>
+                                                                <td className="p-4"><span className={`gvu-badge ${app.status === 'Confirmed' ? 'gvu-badge-success' : 'gvu-badge-warning'}`}>{app.status}</span></td>
+
+                                                                <td className="p-4"><i className="fas fa-eye text-[var(--accent-gold)] cursor-pointer hover:text-[var(--primary-navy)] transition-colors" title="View Details" onClick={() => setSelectedApplicant(app)}></i></td>
+                                                            </tr>
+                                                        ))
+                                                    ) : (
+                                                        <tr>
+                                                            <td colSpan="9" className="p-4 text-center text-[var(--text-grey)]">No applicants found.</td>
+                                                        </tr>
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* APPLICANT DETAILS MODAL */}
+                        {selectedApplicant && (
+                            <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-[2000] fade-in p-4 overflow-y-auto">
+                                <div className="bg-white rounded-lg shadow-2xl w-full max-w-[800px] my-auto relative flex flex-col max-h-[90vh]">
+                                    {/* Modal Header */}
+                                    <div className="p-6 border-b border-[var(--border-color)] flex justify-between items-center sticky top-0 bg-white rounded-t-lg z-10">
+                                        <div>
+                                            <h3 className="text-xl font-bold text-[var(--primary-navy)]">Applicant Details</h3>
+                                            <p className="text-[var(--text-grey)] text-sm">{selectedApplicant.application_id}</p>
+                                        </div>
+                                        <button onClick={() => setSelectedApplicant(null)} className="text-[var(--text-grey)] hover:text-[var(--error)] transition-colors text-xl">
+                                            <i className="fas fa-times"></i>
+                                        </button>
+                                    </div>
+
+                                    {/* Modal Body */}
+                                    <div className="p-6 overflow-y-auto">
+                                        {/* Personal Info */}
+                                        <div className="mb-8">
+                                            <h4 className="border-l-4 border-[var(--accent-gold)] pl-3 text-lg font-bold mb-4 text-[var(--primary-navy)]">Personal Information</h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                                <div><span className="text-[var(--text-grey)] block">Full Name</span> <span className="font-semibold">{selectedApplicant.name}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Email Address</span> <span className="font-semibold">{selectedApplicant.email}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Phone Number</span> <span className="font-semibold">{selectedApplicant.phone}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Date of Birth</span> <span className="font-semibold">{selectedApplicant.dob}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Gender</span> <span className="font-semibold">{selectedApplicant.gender}</span></div>
+                                                <div className="md:col-span-2"><span className="text-[var(--text-grey)] block">Address</span> <span className="font-semibold">{selectedApplicant.address}</span></div>
+                                            </div>
+                                        </div>
+
+                                        {/* Academic Info */}
+                                        <div className="mb-8">
+                                            <h4 className="border-l-4 border-[var(--primary-navy)] pl-3 text-lg font-bold mb-4 text-[var(--primary-navy)]">Academic Details</h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                                <div><span className="text-[var(--text-grey)] block">Previous Institution</span> <span className="font-semibold">{selectedApplicant.prev_institution}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Year of Passing</span> <span className="font-semibold">{selectedApplicant.passing_year}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">12th Board Marks</span> <span className="font-semibold">{selectedApplicant.board_marks}%</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Entrance Score</span> <span className="font-semibold">{selectedApplicant.entrance_score}/200</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Program Preference</span> <span className="font-semibold">{selectedApplicant.preferred_department}</span></div>
+                                                <div><span className="text-[var(--text-grey)] block">Second Preference</span> <span className="font-semibold">{selectedApplicant.second_preference || 'N/A'}</span></div>
+                                            </div>
+                                        </div>
+
+                                        {/* Documents */}
+                                        <div>
+                                            <h4 className="border-l-4 border-[var(--success)] pl-3 text-lg font-bold mb-4 text-[var(--primary-navy)]">Documents & Status</h4>
+                                            <div className="bg-[#f9fafb] rounded border border-[var(--border-color)]">
+                                                {selectedApplicant.documents && selectedApplicant.documents.length > 0 ? (
+                                                    selectedApplicant.documents.map((doc, idx) => (
+                                                        <div key={idx} className="flex justify-between items-center p-4 border-b border-[var(--border-color)] last:border-0">
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-[var(--border-color)]">
+                                                                    <i className={`fas ${doc.document_type.toLowerCase().includes('id') ? 'fa-id-card' : 'fa-file-alt'} text-[var(--primary-navy)]`}></i>
+                                                                </div>
+                                                                <div>
+                                                                    <div className="font-bold text-sm">{doc.document_type}</div>
+                                                                    <div className="text-xs text-[var(--text-grey)]">Uploaded on Application</div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className={`gvu-badge ${doc.status === 'Verified' ? 'gvu-badge-success' :
+                                                                    doc.status === 'Rejected' ? 'gvu-badge-error' : 'gvu-badge-warning'
+                                                                    }`}>{doc.status}</span>
+                                                                <button onClick={() => handleViewDocument(doc.document_type, doc.filename)} className="text-[var(--primary-navy)] hover:text-[var(--accent-gold)] text-xs font-semibold uppercase tracking-wide flex items-center">
+                                                                    <i className={`fas ${doc.filename ? 'fa-file-pdf' : 'fa-exclamation-circle'} mr-1`}></i>
+                                                                    {doc.filename ? 'Open PDF' : 'No File'}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ))
+                                                ) : (
+                                                    <div className="p-4 text-center text-[var(--text-grey)]">No documents records found.</div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Modal Footer */}
+                                    <div className="p-6 border-t border-[var(--border-color)] flex justify-end gap-3 bg-gray-50 rounded-b-lg">
+                                        <button onClick={() => setSelectedApplicant(null)} className="gvu-btn gvu-btn-secondary">Close</button>
+                                        <button onClick={handleVerifyDocuments} className="gvu-btn gvu-btn-primary"><i className="fas fa-check-double mr-2"></i> Verify All Documents</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STUDENT DASHBOARD */}
+                        {activeView === 'student-view' && currentUser && (
+                            <section className="py-10 min-h-[80vh] fade-in bg-[var(--bg-light)]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <div className="flex justify-between items-center mb-[30px]">
+                                        <div>
+                                            <h1 className="text-3xl text-[var(--primary-navy)]">Welcome, {currentUser.name}</h1>
+                                            <p className="text-[var(--text-grey)]">Application ID: <span className="font-bold text-black">{currentUser.application_id}</span></p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--primary-navy)]">
+                                            <h4 className="text-[var(--text-grey)] text-sm font-bold uppercase">Application Status</h4>
+                                            <div className="text-2xl mt-2 font-bold text-[var(--primary-navy)]">{currentUser.student_data.status}</div>
+                                            <div className="text-sm mt-1 text-[var(--text-grey)]">Current Stage</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--accent-gold)]">
+                                            <h4 className="text-[var(--text-grey)] text-sm font-bold uppercase">Merit Rank</h4>
+                                            <div className="text-2xl mt-2 font-bold text-[var(--primary-navy)]">{currentUser.student_data.rank ? `#${currentUser.student_data.rank}` : 'Pending'}</div>
+                                            <div className="text-sm mt-1 text-[var(--text-grey)]">Overall Ranking</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--success)]">
+                                            <h4 className="text-[var(--text-grey)] text-sm font-bold uppercase">Allocated Seat</h4>
+                                            <div className="text-2xl mt-2 font-bold text-[var(--primary-navy)]">{currentUser.student_data.allocated_department || 'Not Allocated'}</div>
+                                            <div className="text-sm mt-1 text-[var(--text-grey)]">{currentUser.student_data.allocated_department ? 'Confirmed' : 'Waiting for Round 1'}</div>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-lg shadow-[var(--shadow)] border-l-[5px] border-[var(--error)]">
+                                            <h4 className="text-[var(--text-grey)] text-sm font-bold uppercase">Admission Chance</h4>
+                                            <div className="text-2xl mt-2 font-bold text-[var(--primary-navy)]">{currentUser.student_data.rank && currentUser.student_data.rank < 100 ? 'High' : 'Medium'}</div>
+                                            <div className="text-sm mt-1 text-[var(--text-grey)]">Based on Rank</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        <div className="lg:col-span-2 bg-white rounded-lg shadow-[var(--shadow)] p-6">
+                                            <h3 className="text-xl mb-4 border-b pb-2">Your Application Details</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Full Name</label>
+                                                    <div className="font-medium">{currentUser.name}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Email</label>
+                                                    <div className="font-medium">{currentUser.student_data.email}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Phone</label>
+                                                    <div className="font-medium">{currentUser.student_data.phone}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Date of Birth</label>
+                                                    <div className="font-medium">{currentUser.student_data.dob}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Gender</label>
+                                                    <div className="font-medium">{currentUser.student_data.gender || 'N/A'}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Entrance Score</label>
+                                                    <div className="font-medium">{currentUser.student_data.entrance_score}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Preferred Dept</label>
+                                                    <div className="font-medium">{currentUser.student_data.preferred_department}</div>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[var(--text-grey)] text-sm">Intake</label>
+                                                    <div className="font-medium">{currentUser.student_data.intake || 'Fall 2026'}</div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-8 flex gap-4">
+                                                <button className="gvu-btn gvu-btn-outline" onClick={() => setShowPasswordModal(true)}>
+                                                    <i className="fas fa-key mr-2"></i> Change Password
+                                                </button>
+                                                <button className="gvu-btn gvu-btn-outline" onClick={() => alert('Edit Profile feature coming soon.')}>
+                                                    <i className="fas fa-edit mr-2"></i> Edit Profile
+                                                </button>
+                                                <button className="gvu-btn gvu-btn-primary" onClick={() => window.open(`${API_BASE}/download-offer-letter/${currentUser.application_id}`, '_blank')}>
+                                                    <i className="fas fa-download mr-2"></i> Download Offer Letter
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-white rounded-lg shadow-[var(--shadow)] p-6 h-fit">
+                                            <h3 className="text-xl mb-4 border-b pb-2">Documents</h3>
+                                            <div className="flex flex-col gap-4">
+                                                {currentUser.student_data.documents && currentUser.student_data.documents.length > 0 ? (
+                                                    currentUser.student_data.documents.map((doc, index) => (
+                                                        <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                                            <div>
+                                                                <div className="font-medium">{doc.document_type}</div>
+                                                                <div className={`text-xs ${doc.status === 'Verified' ? 'text-[var(--success)]' : doc.status === 'Rejected' ? 'text-[var(--error)]' : 'text-[var(--text-grey)]'}`}>
+                                                                    {doc.status}
+                                                                </div>
+                                                            </div>
+                                                            <i className={`fas ${doc.status === 'Verified' ? 'fa-check-circle text-[var(--success)]' : doc.status === 'Rejected' ? 'fa-times-circle text-[var(--error)]' : 'fa-clock text-[var(--text-grey)]'}`}></i>
+                                                        </div>
+                                                    ))
+                                                ) : (
+                                                    <div className="text-center p-3 text-[var(--text-grey)]">No documents found.</div>
+                                                )}
+
+                                                <button className="gvu-btn gvu-btn-outline mt-2 w-full">
+                                                    <i className="fas fa-upload mr-2"></i> Upload Documents
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {showPasswordModal && (
+                                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]">
+                                        <div className="bg-white p-8 rounded-lg shadow-lg w-[400px]">
+                                            <h3 className="text-xl font-bold mb-4">Change Password</h3>
+                                            <form onSubmit={handleChangePassword}>
+                                                <div className="mb-4">
+                                                    <label className="block text-sm font-medium mb-1">Old Password</label>
+                                                    <input name="oldPassword" type="password" className="gvu-form-control" required />
+                                                </div>
+                                                <div className="mb-4">
+                                                    <label className="block text-sm font-medium mb-1">New Password</label>
+                                                    <input name="newPassword" type="password" className="gvu-form-control" required />
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <button type="button" className="gvu-btn gvu-btn-outline" onClick={() => setShowPasswordModal(false)}>Cancel</button>
+                                                    <button type="submit" className="gvu-btn gvu-btn-primary">Update</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                )}
+                            </section>
+
+                        )}
+
+                        {/* MERIT LIST VIEW */}
+                        {activeView === 'merit-view' && (
+                            <section className="py-10 min-h-[80vh] fade-in bg-[var(--bg-light)]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <div className="text-center mb-10">
+                                        <h2 className="text-2xl md:text-3xl">Official Merit List (Round 1)</h2>
+                                        <p className="text-[var(--text-grey)]">Generated on 5th Jan 2026 • Based on Entrance Score + 12th Marks Tie-Breaker</p>
+                                    </div>
+                                    <div className="bg-white rounded-lg shadow-[var(--shadow)] overflow-hidden">
+                                        <div className="px-5 border-b border-[var(--border-color)] overflow-x-auto">
+                                            <div className="flex gap-[30px] min-w-max">
+                                                <div
+                                                    onClick={() => setSelectedBranch('All')}
+                                                    className={`py-4 border-b-[3px] cursor-pointer font-medium transition-colors ${selectedBranch === 'All' ? 'border-[var(--primary-navy)] text-[var(--primary-navy)]' : 'border-transparent text-[var(--text-grey)] hover:text-[var(--primary-navy)]'}`}>
+                                                    All Departments
+                                                </div>
+                                                {seatAllocations.map((dept, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        onClick={() => setSelectedBranch(dept.name)}
+                                                        className={`py-4 border-b-[3px] cursor-pointer font-medium transition-colors ${selectedBranch === dept.name ? 'border-[var(--primary-navy)] text-[var(--primary-navy)]' : 'border-transparent text-[var(--text-grey)] hover:text-[var(--primary-navy)]'}`}>
+                                                        {dept.name}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full border-collapse min-w-[700px]">
+                                                <thead>
+                                                    <tr className="bg-[#f9fafb]">
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Rank</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">App ID</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Name</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Score</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Allocated Branch</th>
+                                                        <th className="text-left p-4 text-[var(--text-grey)] uppercase text-xs font-bold">Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {meritList
+                                                        .filter(item => selectedBranch === 'All' || item.branch === selectedBranch)
+                                                        .filter(item => {
+                                                            if (userRole === 'student' && currentUser) {
+                                                                return item.appId === currentUser.application_id;
+                                                            }
+                                                            return true;
+                                                        })
+                                                        .length > 0 ? (
+                                                        meritList
+                                                            .filter(item => selectedBranch === 'All' || item.branch === selectedBranch)
+                                                            .filter(item => {
+                                                                if (userRole === 'student' && currentUser) {
+                                                                    return item.appId === currentUser.application_id;
+                                                                }
+                                                                return true;
+                                                            })
+                                                            .map((item) => (
+                                                                <tr key={item.rank} className={`hover:bg-[#f9fafb] border-b border-[var(--border-color)] ${item.isTopThree ? 'bg-[#f0f7ff]' : ''}`}>
+                                                                    <td className="p-4 text-sm">
+                                                                        {item.isTopThree && <i className="fas fa-trophy text-[var(--accent-gold)] mr-2"></i>}
+                                                                        {item.rank < 10 ? `0${item.rank}` : item.rank}
+                                                                    </td>
+                                                                    <td className="p-4 text-sm">{item.appId}</td>
+                                                                    <td className="p-4 text-sm font-medium">{item.name}</td>
+                                                                    <td className="p-4 text-sm">{item.score}/200</td>
+                                                                    <td className="p-4 text-sm font-bold">{item.branch}</td>
+                                                                    <td className="p-4"><span className={`gvu-badge ${item.statusClass}`}>{item.status}</span></td>
+                                                                </tr>
+                                                            ))
+                                                    ) : (
+                                                        <tr>
+                                                            <td colSpan="6" className="p-8 text-center text-[var(--text-grey)]">
+                                                                No applicants found for {selectedBranch === 'All' ? 'any department' : selectedBranch}.
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* SEATS VIEW */}
+                        {activeView === 'seats-view' && (
+                            <section className="py-10 min-h-[80vh] fade-in bg-[var(--bg-light)]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-[30px] gap-4">
+                                        <div>
+                                            <h2 className="text-2xl">Live Seat Allocation Status</h2>
+                                            <p className="text-[var(--text-grey)]">Real-time tracking for Departments</p>
+                                        </div>
+                                        <input type="text" placeholder="Filter Department..."
+                                            className="py-[10px] px-3 border border-[var(--border-color)] rounded w-full md:w-[250px]" />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {loadingSeats ? (
+                                            <div className="col-span-full text-center py-20 text-[var(--text-grey)]">
+                                                <i className="fas fa-spinner fa-spin text-3xl mb-4 text-[var(--accent-gold)]"></i>
+                                                <p>Loading seat allocation data...</p>
+                                            </div>
+                                        ) : seatAllocations.length === 0 ? (
+                                            <div className="col-span-full text-center py-20 text-[var(--text-grey)]">
+                                                <p>No seat allocation data available.</p>
+                                            </div>
+                                        ) : (
+                                            seatAllocations.map((dept, index) => (
+                                                <div key={index} className="bg-white p-5 rounded-lg shadow-[var(--shadow)] flex items-center gap-4 transition-transform hover:-translate-y-1">
+                                                    <div className="w-[45px] h-[45px] bg-[var(--bg-light)] rounded-lg flex items-center justify-center flex-shrink-0">
+                                                        <i className={`fas fa-${dept.icon} text-[1.2rem] text-[var(--primary-navy)]`}></i>
+                                                    </div>
+                                                    <div className="flex-grow">
+                                                        <div className="flex justify-between mb-[5px]">
+                                                            <h4 className="m-0 text-sm font-bold">{dept.name}</h4>
+                                                            <span className={`gvu-badge ${dept.badgeClass}`}>{dept.badgeText}</span>
+                                                        </div>
+                                                        <div className="gvu-progress-bar-container">
+                                                            <div className="gvu-progress-bar" style={{ width: `${dept.percentage}%`, background: dept.barColor }}></div>
+                                                        </div>
+                                                        <div className="flex justify-between mt-[5px] text-xs text-[var(--text-grey)]">
+                                                            <span><b>{dept.filled}</b> / {dept.total} Seats</span>
+                                                            <span>{dept.percentage}%</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* EMAIL VIEW */}
+                        {activeView === 'email-view' && (
+                            <section className="py-10 fade-in bg-[var(--bg-light)] min-h-[80vh]">
+                                <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                                    <h2 className="text-center mb-8">System Notifications</h2>
+                                    <div className="bg-white max-w-[700px] mx-auto border border-[var(--border-color)] shadow-[0_10px_30px_rgba(0,0,0,0.15)] rounded-lg">
+                                        <div className="bg-[#f1f3f4] py-4 px-5 border-b border-[var(--border-color)] flex items-center gap-4">
+                                            <span className="ml-auto text-[#666] text-sm">Just Now</span>
+                                        </div>
+                                        <div className="p-8 font-sans">
+                                            <div className="text-center border-b-2 border-[var(--primary-navy)] pb-5 mb-5">
+                                                <i className="fas fa-university text-[2rem] text-[var(--primary-navy)]"></i>
+                                                <h3 className="mt-[10px] text-xl font-bold">PRITAM UNIVERSITY</h3>
+                                            </div>
+                                            <p className="mb-4"><strong>Subject: Application Status Update</strong></p>
+                                            <p className="mb-4">Dear Candidate,</p>
+                                            <p className="mb-6">
+                                                Your application has been successfully submitted and is under review. Please check the Merit List section
+                                                for updates on 5th Jan 2026.
+                                            </p>
+                                            <div className="text-center">
+                                                <button className="gvu-btn gvu-btn-primary" onClick={() => switchTab('merit-view')}>
+                                                    Check Merit List
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+                    </main>
+
+                    {/* FOOTER */}
+                    <footer className="bg-[#000a12] text-white/70 py-[60px] border-t border-white/5">
+                        <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+                                <div>
+                                    <div className="flex items-center gap-3 mb-4">
+                                        <i className="fas fa-university text-[var(--accent-gold)] text-[1.5rem]"></i>
+                                        <div className="font-['Merriweather'] text-white">
+                                            <div className="leading-tight font-bold">PRITAM</div>
+                                            <div className="text-[0.6em] font-normal font-['Inter']">UNIVERSITY</div>
+                                        </div>
+                                    </div>
+                                    <p className="leading-relaxed mb-5 text-sm">
+                                        Empowering the next generation of leaders through world-class education, research, and innovation since 1985.
+                                    </p>
+                                    <div className="flex gap-4">
+                                        <a href="#" className="w-9 h-9 bg-white/10 flex items-center justify-center rounded-full transition-all hover:bg-[var(--accent-gold)] hover:text-[var(--primary-navy)] hover:-translate-y-1"><i className="fab fa-facebook-f"></i></a>
+                                        <a href="#" className="w-9 h-9 bg-white/10 flex items-center justify-center rounded-full transition-all hover:bg-[var(--accent-gold)] hover:text-[var(--primary-navy)] hover:-translate-y-1"><i className="fab fa-twitter"></i></a>
+                                        <a href="#" className="w-9 h-9 bg-white/10 flex items-center justify-center rounded-full transition-all hover:bg-[var(--accent-gold)] hover:text-[var(--primary-navy)] hover:-translate-y-1"><i className="fab fa-linkedin-in"></i></a>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h5 className="font-['Merriweather'] text-white mb-5 font-bold">Quick Links</h5>
+                                    <ul className="text-sm">
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">About Pritam University</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Admissions</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Academics</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Research</a></li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h5 className="font-['Merriweather'] text-white mb-5 font-bold">Resources</h5>
+                                    <ul className="text-sm">
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Student Portal</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Library</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">Career Center</a></li>
+                                        <li className="mb-3"><a href="#" className="text-white/70 transition-all hover:text-[var(--accent-gold)] hover:pl-[5px]">News & Events</a></li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h5 className="font-['Merriweather'] text-white mb-5 font-bold">Stay Connected</h5>
+                                    <p className="mb-4 text-sm">Subscribe to our newsletter for the latest updates.</p>
+                                    <div className="flex gap-[5px]">
+                                        <input
+                                            type="email"
+                                            placeholder="Email Address"
+                                            className="bg-white/10 border-none py-[10px] px-3 text-white w-full rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--accent-gold)]"
+                                            value={newsletterEmail}
+                                            onChange={(e) => setNewsletterEmail(e.target.value)}
+                                        />
+                                        <button className="gvu-btn gvu-btn-accent py-[10px] px-4" onClick={handleSubscribe} disabled={subscribing}>
+                                            {subscribing ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-paper-plane"></i>}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+                                <span>&copy; 2026 Pritam University. All Rights Reserved.</span>
+                                <div className="flex gap-5">
+                                    <a href="#" className="text-white/70 hover:text-[var(--accent-gold)]">Privacy Policy</a>
+                                    <a href="#" className="text-white/70 hover:text-[var(--accent-gold)]">Terms of Use</a>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+
+                    {/* SUCCESS MODAL */}
+                    {showSuccessModal && (
+                        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 fade-in">
+                            <div className="bg-white rounded-lg p-8 max-w-[500px] w-full text-center shadow-2xl relative">
+                                <div className="w-16 h-16 bg-[var(--success)] text-white rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                                    <i className="fas fa-check"></i>
+                                </div>
+                                <h2 className="text-2xl font-bold mb-2">Application Submitted!</h2>
+                                <p className="text-[var(--text-grey)] mb-6">
+                                    Your application <strong>{successModalData.applicationId}</strong> has been received.
+                                </p>
+                                <div className="bg-gray-100 p-4 rounded text-left mb-6 border border-gray-200">
+                                    <p className="mb-2 text-sm text-[var(--primary-navy)] font-medium">System Notification</p>
+                                    <p className="text-sm text-gray-700">
+                                        An email has been sent to <strong>{successModalData.email}</strong> with your login details.
+                                    </p>
+                                    <div className="mt-3 pt-3 border-t border-gray-300">
+                                        <p className="text-sm font-bold text-[var(--primary-navy)]">Your Login Password:</p>
+                                        <p className="font-mono bg-white p-2 border border-gray-300 rounded mt-1 select-all">password@123</p>
+                                    </div>
+                                </div>
+                                <button className="gvu-btn gvu-btn-primary w-full" onClick={handleSuccessModalClose}>
+                                    Go to Home
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TOAST NOTIFICATION */}
+                    {toast.show && (
+                        <div className={`fixed bottom-5 right-5 p-4 rounded shadow-lg text-white font-medium fade-in z-[3000] flex items-center gap-3 ${toast.type === 'success' ? 'bg-[#229A16]' : 'bg-[#B72136]'}`}>
+                            <i className={`fas ${toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i>
+                            {toast.message}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
